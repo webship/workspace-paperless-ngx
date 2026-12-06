@@ -135,7 +135,7 @@ test('a new project on DDEV with SQLite: no database container, the app and Redi
   assert.ok(password.length >= 20 && secret.length >= 50);
   assert.ok(!r.calls.includes(password) && !r.stdout.includes(password) && !r.calls.includes(secret), 'no secret on a command line or in the output');
   const env = fs.readFileSync(path.join(own, 'paperless.env'), 'utf8').split('\n');
-  for (const line of ['PAPERLESS_REDIS=redis://redis:6379', 'PAPERLESS_URL=https://pn2.ddev.site', 'PAPERLESS_DATA_DIR=/usr/src/paperless/data', 'PAPERLESS_MEDIA_ROOT=/usr/src/paperless/media', 'PAPERLESS_WEBSERVER_WORKERS=1', 'PAPERLESS_TASK_WORKERS=1', 'PAPERLESS_THREADS_PER_WORKER=1', 'PAPERLESS_PORT=8000', `USERMAP_UID=${process.getuid!()}`]) {
+  for (const line of ['PAPERLESS_REDIS=redis://redis:6379', 'PAPERLESS_URL=https://pn2.ddev.site', 'PAPERLESS_ALLOWED_HOSTS=pn2.ddev.site,127.0.0.1,localhost', 'PAPERLESS_DATA_DIR=/usr/src/paperless/data', 'PAPERLESS_MEDIA_ROOT=/usr/src/paperless/media', 'PAPERLESS_WEBSERVER_WORKERS=1', 'PAPERLESS_TASK_WORKERS=1', 'PAPERLESS_THREADS_PER_WORKER=1', 'PAPERLESS_PORT=8000', `USERMAP_UID=${process.getuid!()}`]) {
     assert.ok(env.includes(line), line);
   }
   assert.ok(!env.some((l) => l.startsWith('PAPERLESS_DBHOST')), 'SQLite: no database host');
@@ -213,6 +213,7 @@ for (const rt of ['docker', 'podman', 'kubernetes']) {
     assert.match(r.calls, /^ddev exec set -a ; \. \/var\/www\/html\/\.webship-paperless\/paperless\.env ; set \+a ; cd \/usr\/src\/paperless\/src && python3 manage\.py shell -c "exec\(open\('\/var\/www\/html\/\.webship-paperless\/paperless-ngx-admin\.py'\)\.read\(\)\)"$/m, 'the admin through the runtime layer\'s exec');
     const env = fs.readFileSync(path.join(root, 'dev', 'pn5', '.webship-paperless', 'paperless.env'), 'utf8');
     assert.match(env, /^PAPERLESS_URL=http:\/\/127\.0\.0\.1:8600$/m);
+    assert.match(env, /^PAPERLESS_ALLOWED_HOSTS=127\.0\.0\.1,127\.0\.0\.1,localhost$/m, 'the address\'s host and the container\'s own, for the runtime\'s probe');
     assert.match(env, /^PAPERLESS_DATA_DIR=\/var\/www\/html\/\.webship-paperless\/data$/m, 'the app\'s folders in the project');
     assert.doesNotMatch(env, /^USERMAP_UID=/m, 'the stack runs it as its own user');
     assert.doesNotMatch(r.calls + r.stdout, /ddev\.site/);

@@ -96,7 +96,7 @@ function paperless_ngx_database_of() {
 # its parts, and the project's PostgreSQL when the project has one.
 #   paperless_ngx_write_env <project folder> <address> <runtime> <database>
 function paperless_ngx_write_env() {
-  local project_path="$1" address="$2" runtime="$3" database="$4" own dirs ;
+  local project_path="$1" address="$2" runtime="$3" database="$4" own dirs host ;
   own="${project_path}/${PAPERLESS_NGX_OWN}" ;
   # The app's folders: the image's own on DDEV (the project's folders mounted there), the project's off DDEV.
   dirs='/usr/src/paperless' ; [ "${runtime}" = ddev ] || dirs="${PAPERLESS_NGX_IN_CONTAINER}/${PAPERLESS_NGX_OWN}" ;
@@ -108,6 +108,9 @@ function paperless_ngx_write_env() {
       echo "PAPERLESS_REDIS=redis://redis:6379"
       echo "PAPERLESS_SECRET_KEY=$(cat "${own}/app-secret")"
       echo "PAPERLESS_URL=${address}"
+      # The address's host, and the container's own: the runtime's health probe asks 127.0.0.1 (Kubernetes' readiness).
+      host="${address#*://}" ; host="${host%%/*}" ; host="${host%:*}" ;
+      echo "PAPERLESS_ALLOWED_HOSTS=${host},127.0.0.1,localhost"
       echo "PAPERLESS_USE_X_FORWARD_HOST=true"
       echo "PAPERLESS_PROXY_SSL_HEADER=[\"HTTP_X_FORWARDED_PROTO\", \"https\"]"
       echo "PAPERLESS_DATA_DIR=${dirs}/data"

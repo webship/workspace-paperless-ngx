@@ -137,10 +137,19 @@ the admin's name and the path of the project's password file (read at the run, n
 
 | Runtime | The address | Proven with this builder |
 | --- | --- | --- |
-| DDEV (the default) | `https://<name>.ddev.site` | (filled in by the proofs) |
-| Docker Compose (`--runtime docker`) | `http://127.0.0.1:<port>` | (filled in by the proofs) |
-| Podman (`--runtime podman`) | `http://127.0.0.1:<port>` | (filled in by the proofs) |
-| Kubernetes (`--runtime kubernetes`) | `http://<node address>:<NodePort>` | (filled in by the proofs) |
+| DDEV (the default) | `https://<name>.ddev.site` | Yes, on SQLite and on PostgreSQL: each built from nothing with `--install` in 72–74 s; the step pack 3/3 (`not @demo`); the testing hook, its first feature 2/2 twice; the viewer made, signed in (it sees Documents, not Users & Groups or Workflows) and removed; a backup (SQLite: the folder, with the database and documents; PostgreSQL: the folder and the core's dump, and the PostgreSQL plugin's `--info` and `--tables` on it); a stop (10.7 s) and start (42–44 s), the admin signing in after it. memory.peak through the suite: Paperless-ngx 982 MiB of 1280 MiB (SQLite) and 844 MiB (PostgreSQL), PostgreSQL 151 MiB of 384 MiB, Redis 43 MiB of 64 MiB, DDEV's web 502 MiB of 512 MiB (its page cache: 52 MiB of it in use, no `max` event) |
+| Docker Compose (`--runtime docker`) | `http://127.0.0.1:<port>` | Yes: the admin made through `ddev exec`, the step pack 3/3 twice, the viewer made and removed, a backup restored (the admin signs in after it), a stop (2.0 s) and start; memory.peak: Paperless-ngx 805 MiB of 1280 MiB, Redis 16 MiB of 64 MiB, the mail catcher 19 MiB of 128 MiB |
+| Podman (`--runtime podman`) | `http://127.0.0.1:<port>` | Yes: the same; a stop in 2.4 s; memory.peak: Paperless-ngx 888 MiB of 1280 MiB, Redis 45 MiB of 64 MiB, the mail catcher 37 MiB of 128 MiB |
+| Kubernetes (`--runtime kubernetes`) | `http://<node address>:<NodePort>` | Yes (kind, its node capped at 3500 MB): the admin made through the web pod, the step pack 3/3, the viewer made and removed, a backup restored (the admin signs in after it), a stop (0.1 s) and start; no error in the app's log; memory.peak: Paperless-ngx 985 MiB of 1280 MiB, Redis 47 MiB of 64 MiB, the mail catcher 37 MiB of 128 MiB |
+
+Each proof ran Paperless-ngx 3.5.1 on core 1.0.66, the step pack's `not @demo` lane (the admin's session, an upload
+read and deleted for good, dark mode) from this machine against the project's address, with no OOM kill
+(`journalctl -k`) in any.
+
+On Kubernetes the address is plain http on the node's address, an origin the browser does not trust: it says in its
+console that it ignores the archive's Cross-Origin-Opener-Policy header (18 such lines in the proof, and nothing else).
+A suite that fails on the browser's errors there lists that message in webship-js's `javascript.ignore`; the proof ran
+with the errors reported (`WEBSHIP_JS_ERROR_MODE=warn`).
 
 Lando and Docksal are runtimes of the workspace too, not proven with this builder yet: it says so and stops, before
 anything is made.
