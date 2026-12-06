@@ -1,0 +1,116 @@
+{
+  "name": "@webship.co/workspace-paperless-ngx",
+  "version": "1.0.0",
+  "description": "Paperless-ngx for the Webship Workspace: a builder for the document archive (its official image by digest, Redis, its own SQLite or the project's PostgreSQL) on DDEV, Docker Compose, Podman and Kubernetes, the testing hook for its step pack @webship-js/paperless-ngx-steps, and its AI agents, skill, command and prompts.",
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "license": "ISC",
+  "engines": {
+    "node": ">=24"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/webship/workspace-paperless-ngx.git"
+  },
+  "files": [
+    "dist/src",
+    "ai",
+    "commands",
+    "features",
+    "scripts",
+    "testing",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepare": "npm run build",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "lint": "tsc -p tsconfig.json --noEmit"
+  },
+  "workspacePlugin": {
+    "name": "paperless-ngx",
+    "label": "Paperless-ngx",
+    "summary": "Run Paperless-ngx, the archive of your documents",
+    "needs": [
+      [
+        "dev",
+        "test",
+        "sandboxes",
+        "demos"
+      ],
+      "ai-agents",
+      "ai-skills",
+      "ai-commands",
+      "ai-prompts"
+    ],
+    "commands": {
+      "types": [
+        "sites"
+      ],
+      "workspaces": [
+        "dev",
+        "test",
+        "sandboxes",
+        "demos"
+      ],
+      "files": [
+        "commands/cmd-paperless-ngx-project.sh"
+      ]
+    },
+    "scripts": {
+      "functions": [
+        "scripts/functions/fun-paperless-ngx.sh"
+      ],
+      "args": [
+        "scripts/args/arg-paperless-ngx.sh"
+      ],
+      "machine": [
+        "scripts/paperless-ngx-admin.py",
+        "scripts/webship_paperless_settings.py",
+        "testing/site.feature"
+      ]
+    },
+    "ai": {
+      "agents": [
+        "ai/agents/paperless-ngx-builder.md",
+        "ai/agents/paperless-ngx-tester.md"
+      ],
+      "skills": [
+        "ai/skills/paperless-ngx-scenarios"
+      ],
+      "commands": [
+        "ai/commands/paperless-ngx-test.md"
+      ],
+      "prompts": [
+        "ai/prompts/paperless-ngx-build-and-test.md",
+        "ai/prompts/paperless-ngx-scenarios-for-a-project.md"
+      ]
+    },
+    "features": [
+      "features/paperless-ngx.feature",
+      "features/paperless-ngx-runtimes.feature"
+    ],
+    "featuresSite": "cmd-paperless-ngx-project.sh ci-paperless --install --runtime docker"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@webship.co/workspace-plugin-api": "^1.0.13",
+    "typescript": "^5.9.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "webship",
+    "workspace",
+    "workspace-plugin",
+    "paperless-ngx",
+    "paperless",
+    "documents",
+    "document-management",
+    "ddev",
+    "docker",
+    "kubernetes",
+    "webship-js"
+  ]
+}
