@@ -55,7 +55,7 @@ function workspace(kind: 'paperless' | 'drupal') {
   const scripts = path.join(root, 'core', 'scripts');
   const plug = path.join(scripts, 'plugins', 'paperless-ngx');
   fs.mkdirSync(plug, { recursive: true });
-  for (const f of ['testing/site.feature', 'scripts/paperless-ngx-admin.py']) {
+  for (const f of ['testing/site.feature', 'scripts/paperless-ngx-admin.py', 'scripts/webship_paperless_settings.py']) {
     fs.copyFileSync(path.join(PKG, f), path.join(plug, path.basename(f)));
   }
   return { root, dir, scripts };
@@ -139,12 +139,15 @@ test('a new project on DDEV with SQLite: no database container, the app and Redi
     assert.ok(env.includes(line), line);
   }
   assert.ok(!env.some((l) => l.startsWith('PAPERLESS_DBHOST')), 'SQLite: no database host');
+  assert.ok(env.includes('DJANGO_SETTINGS_MODULE=webship_paperless_settings') && env.includes('PYTHONPATH=/usr/local/share/webship'), 'https: the app\'s settings with its cookies Secure');
+  assert.ok(fs.existsSync(path.join(own, 'webship_paperless_settings.py')), 'the settings file in the project');
   const compose = fs.readFileSync(path.join(dir, '.ddev', 'docker-compose.paperless-ngx.yaml'), 'utf8');
   assert.ok(compose.includes(`image: ${IMAGE}`));
   assert.ok(compose.includes(`image: ${REDIS}`), 'Redis by digest beside it');
   assert.match(compose, /env_file:\n {6}- \.\.\/\.webship-paperless\/paperless\.env/);
   assert.match(compose, /- \.\.\/\.webship-paperless\/data:\/usr\/src\/paperless\/data/);
   assert.match(compose, /paperless-ngx-admin\.py:\/usr\/local\/share\/webship\/paperless-ngx-admin\.py:ro/);
+  assert.match(compose, /webship_paperless_settings\.py:\/usr\/local\/share\/webship\/webship_paperless_settings\.py:ro/);
   assert.doesNotMatch(compose, /- db$/m, 'no database to wait for');
   const nginx = fs.readFileSync(path.join(dir, '.ddev', 'nginx_full', 'nginx-site.conf'), 'utf8');
   assert.match(nginx, /proxy_pass http:\/\/paperless:8000;/);
@@ -216,9 +219,18 @@ for (const rt of ['docker', 'podman', 'kubernetes']) {
     assert.match(env, /^PAPERLESS_ALLOWED_HOSTS=127\.0\.0\.1,127\.0\.0\.1,localhost$/m, 'the address\'s host and the container\'s own, for the runtime\'s probe');
     assert.match(env, /^PAPERLESS_DATA_DIR=\/var\/www\/html\/\.webship-paperless\/data$/m, 'the app\'s folders in the project');
     assert.doesNotMatch(env, /^USERMAP_UID=/m, 'the stack runs it as its own user');
+    assert.doesNotMatch(env, /^DJANGO_SETTINGS_MODULE=/m, 'plain http: no Secure cookie (it would never come back)');
     assert.doesNotMatch(r.calls + r.stdout, /ddev\.site/);
   });
 }
+
+test('the settings file only adds the two cookie flags to the app\'s own settings', () => {
+  const py = read('scripts/webship_paperless_settings.py');
+  assert.match(py, /^import paperless\.settings as _app$/m);
+  assert.match(py, /if name\.isupper\(\)/, 'every upper-case setting, the private ones too (import * would leave them out)');
+  const lines = py.split('\n').filter((l) => /^[A-Z_]+ = /.test(l));
+  assert.deepStrictEqual(lines, ['SESSION_COOKIE_SECURE = True', 'CSRF_COOKIE_SECURE = True']);
+});
 
 test('the first feature names no platform in the words of a step', () => {
   const lines = read('testing/site.feature').split('\n').filter((l) => /^\s*(Given|When|Then|And|But) /.test(l));

@@ -24,7 +24,8 @@
 # environment. The app's secret is made once, into the same folder.
 #
 # The project's folder: .webship-paperless/ (0700): paperless.env (0600: the app's settings and secret), admin-password
-# (0600), paperless-ngx-admin.py, line, database; data/, media/, consume/, export/ (the app's own folders).
+# (0600), paperless-ngx-admin.py, webship_paperless_settings.py (Secure cookies on https), line, database; data/, media/,
+# consume/, export/ (the app's own folders).
 #
 # A project of this builder is recognised by its mark (.ddev/config.paperless-ngx.yaml on DDEV, `platform:
 # paperless-ngx` in compose.yaml elsewhere), and these names are the ones the core's tools look for (the plugin's name
@@ -125,6 +126,14 @@ function paperless_ngx_write_env() {
       echo "PAPERLESS_THREADS_PER_WORKER=1"
       echo "PAPERLESS_CONSUMER_POLLING=5"
       echo "PAPERLESS_ENABLE_UPDATE_CHECK=false"
+      if [ "${address%%://*}" = https ] ; then
+        # Its session and CSRF cookies Secure on https: the app's own settings with Django's two cookie flags
+        # (webship_paperless_settings.py), as Paperless-ngx reads no setting of its environment for them.
+        local settings_dir='/usr/local/share/webship' ;
+        [ "${runtime}" = ddev ] || settings_dir="${PAPERLESS_NGX_IN_CONTAINER}/${PAPERLESS_NGX_OWN}" ;
+        echo "PYTHONPATH=${settings_dir}"
+        echo "DJANGO_SETTINGS_MODULE=webship_paperless_settings"
+      fi
       if [ "${runtime}" = ddev ] ; then
         # The image's /init runs its parts as its own user, mapped to this machine's, who owns the project's folders.
         echo "USERMAP_UID=$(id -u)"
@@ -154,7 +163,7 @@ function paperless_ngx_write_own() {
     printf '%s\n' "${PAPERLESS_NGX_LINE}" > "${own}/line" ;
     printf '%s\n' "${database}" > "${own}/database" ;
   ) || return 1 ;
-  cp "${from}/paperless-ngx-admin.py" "${own}/" || return 1 ;
+  cp "${from}/paperless-ngx-admin.py" "${from}/webship_paperless_settings.py" "${own}/" || return 1 ;
 }
 
 function paperless_ngx_write_ddev_config() {
@@ -177,6 +186,7 @@ function paperless_ngx_write_ddev_config() {
     echo "      - ../${PAPERLESS_NGX_OWN}/consume:/usr/src/paperless/consume"
     echo "      - ../${PAPERLESS_NGX_OWN}/export:/usr/src/paperless/export"
     echo "      - ../${PAPERLESS_NGX_OWN}/paperless-ngx-admin.py:/usr/local/share/webship/paperless-ngx-admin.py:ro"
+    echo "      - ../${PAPERLESS_NGX_OWN}/webship_paperless_settings.py:/usr/local/share/webship/webship_paperless_settings.py:ro"
     echo "    depends_on:"
     echo "      - redis"
     [ "${database}" = postgresql ] && echo "      - db"

@@ -66,6 +66,7 @@
       ],
       "machine": [
         "scripts/paperless-ngx-admin.py",
+        "scripts/webship_paperless_settings.py",
         "testing/site.feature"
       ]
     },

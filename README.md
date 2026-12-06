@@ -46,6 +46,18 @@ The builder pins one release, in one place: `PAPERLESS_NGX_IMAGE` in `scripts/fu
 a newer one: read its digest (`docker buildx imagetools inspect ghcr.io/paperless-ngx/paperless-ngx:<version>`), put it
 and its name there (and in the step pack's demo), and run the proofs of the Runtimes table again.
 
+## Security
+
+- **Secure cookies on https.** Behind DDEV's router (or any TLS proxy) Paperless-ngx would send its session and CSRF
+  cookies without Secure: it reads `PAPERLESS_PROXY_SSL_HEADER` and `PAPERLESS_USE_X_FORWARD_HOST` from its environment,
+  but no setting for Django's `SESSION_COOKIE_SECURE` or `CSRF_COOKIE_SECURE`. For an https address the builder points
+  `DJANGO_SETTINGS_MODULE` at `webship_paperless_settings.py` (in `.webship-paperless/`, mounted read-only on DDEV):
+  the app's own settings, plus those two flags. On a plain-http address (Docker Compose, Podman and Kubernetes on this
+  machine) the cookies stay without Secure, which is right: a Secure cookie never comes back over http. The session
+  cookie is HttpOnly and both are SameSite=Lax, the app's own defaults; the CSRF cookie is not HttpOnly on purpose (the
+  app's page reads it). The first feature checks it: `Then the document archive's cookies should be safe for its scheme`.
+- **Passwords** only in 0600 files of the project's folder, given to the app's shell on its input.
+
 ## Licence of the platform
 
 Paperless-ngx is GPL-3.0. The plugin carries no code of it: the image comes from GHCR, and the plugin's own scripts
@@ -95,6 +107,7 @@ Everything Paperless-ngx does runs in its containers, through the container tool
 | `scripts/functions/fun-paperless-ngx.sh` | The bash functions behind it; the names the core's tools look for (`set_paperless_ngx_users`, `add_paperless_ngx_users`, `cancel_paperless_ngx_users`, `testing_configure_paperless_ngx`, `paperless_ngx_is_project`) |
 | `scripts/args/arg-paperless-ngx.sh` | Its argparse (`--runtime`, `--database`, `--install`, `--launch`); the Build form draws the builder's flags from it |
 | `scripts/paperless-ngx-admin.py` | Makes, sets again or removes a user, through the app's own Django shell, its password on the input |
+| `scripts/webship_paperless_settings.py` | The app's own settings with its session and CSRF cookies Secure, for an https address |
 | `testing/site.feature` | The first feature a project gets when testing is set up |
 | `ai/` | The agents, the skill, the command and the prompts |
 | `src/index.ts` | `register(api)`: what the assistant is told about Paperless-ngx here |
@@ -113,7 +126,7 @@ bash cmd-paperless-ngx-project.sh papers --install --runtime docker        # on 
 
 The builder deletes a project of the same name first. The project's folder holds `.webship-paperless/` (0700):
 `paperless.env` (the app's settings and secret, 0600), `admin-password` (0600), `app-secret` (0600),
-`paperless-ngx-admin.py`, `database`, and the app's folders.
+`paperless-ngx-admin.py`, `webship_paperless_settings.py` (Secure cookies on https), `database`, and the app's folders.
 
 ### Backup and restore
 

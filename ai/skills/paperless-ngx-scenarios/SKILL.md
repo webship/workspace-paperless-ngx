@@ -43,9 +43,9 @@ step, a test run and its failures), read the book *Automated Functional Testing 
 
 ## The phrases
 
-39 step definitions; each has five examples in its JSDoc block.
+40 step definitions; each has five examples in its JSDoc block.
 
-### `paperless-session.steps.js` (6)
+### `paperless-session.steps.js` (7)
 
 - `Given I am signed in to the document archive as its admin`
 - `Given I am signed in to the document archive as "<user>"`
@@ -53,6 +53,7 @@ step, a test run and its failures), read the book *Automated Functional Testing 
 - `Then I should be signed out of the document archive`
 - `Then the document archive's menu should offer "<item>"` / `should not offer`
 - `Then the document archive should not let me open its "<page>" page`
+- `Then the document archive's cookies should be safe for its scheme` (Secure on https)
 
 ### `paperless-documents.steps.js` (13)
 
