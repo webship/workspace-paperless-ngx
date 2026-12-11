@@ -1,0 +1,13 @@
+{
+  "--install` from a sites folder (dev, test,": "--install` من مجلد مواقع (dev, test,",
+  ".ddev.site. Its database is its own SQLite file in the project's folder by default (the project has": ".ddev.site. قاعدة بياناته ملف SQLite خاص به في مجلد المشروع افتراضيًا (لا يملك المشروع",
+  "` sets up webship-js with the step": "` يُعدّ webship-js مع حزمة",
+  "by digest, with Redis as its task broker, with `bash cmd-paperless-ngx-project.sh": "بالبصمة، مع Redis وسيطًا لمهامه، بالأمر `bash cmd-paperless-ngx-project.sh",
+  "documents and change nothing; its password in .webship-paperless/). `bash cmd-tools-testing.sh": "المستندات ولا يغيّر شيئًا؛ كلمة مروره في .webship-paperless/). `bash cmd-tools-testing.sh",
+  "or `kubernetes` builds it there instead. `bash cmd-tools-add-users.sh": "أو `kubernetes` يبنيه هناك بدلًا من ذلك. `bash cmd-tools-add-users.sh",
+  "paperless-ngx` makes the user webship-viewer (it may view the": "paperless-ngx` يُنشئ المستخدم webship-viewer (يمكنه عرض",
+  "sandboxes, demos), at https://": "sandboxes, demos)، على https://",
+  "the row's Backup archives them. The admin \"admin\" is made at the first start, its password in": "والنسخ الاحتياطي في الصف يؤرشفها. يُنشأ المسؤول \"admin\" عند أول تشغيل، وكلمة مروره في",
+  "Paperless-ngx": "Paperless-ngx",
+  "Run Paperless-ngx, the archive of your documents": "تشغيل Paperless-ngx، أرشيف مستنداتك"
+}
