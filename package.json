@@ -1,6 +1,6 @@
 {
   "name": "@webship.co/workspace-paperless-ngx",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Paperless-ngx for the Webship Workspace: a builder for the document archive (its official image by digest, Redis, its own SQLite or the project's PostgreSQL) on DDEV, Docker Compose, Podman and Kubernetes, the testing hook for its step pack @webship-js/paperless-ngx-steps, and its AI agents, skill, command and prompts.",
   "main": "dist/src/index.js",
   "types": "dist/src/index.d.ts",
