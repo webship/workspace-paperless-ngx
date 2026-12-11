@@ -1,0 +1,11 @@
+[
+  "--install` from a sites folder (dev, test,",
+  ".ddev.site. Its database is its own SQLite file in the project's folder by default (the project has",
+  "` sets up webship-js with the step",
+  "by digest, with Redis as its task broker, with `bash cmd-paperless-ngx-project.sh",
+  "documents and change nothing; its password in .webship-paperless/). `bash cmd-tools-testing.sh",
+  "or `kubernetes` builds it there instead. `bash cmd-tools-add-users.sh",
+  "paperless-ngx` makes the user webship-viewer (it may view the",
+  "sandboxes, demos), at https://",
+  "the row's Backup archives them. The admin \"admin\" is made at the first start, its password in"
+]
