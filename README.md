@@ -2,6 +2,10 @@
 
 # @webship.co/workspace-paperless-ngx
 
+<!-- links:start -->
+**Links:** [npm](https://www.npmjs.com/package/@webship.co/workspace-paperless-ngx) · [GitHub](https://github.com/webship/workspace-paperless-ngx) · [Issues](https://github.com/webship/workspace-paperless-ngx/issues) · [Releases](https://github.com/webship/workspace-paperless-ngx/releases) · [Docs](https://webship.co/docs/webship-workspace/1.0.x/plugins/paperless-ngx) · [Webship Workspace](https://webship.co/docs/webship-workspace/1.0.x)
+<!-- links:end -->
+
 Paperless-ngx for the [Webship Workspace](https://github.com/webship/workspace) dashboard: a builder that runs
 Paperless-ngx (the archive that reads, files and finds a person's documents) from its official image, with Redis and
 its own SQLite database, or the project's PostgreSQL; the [step pack for Paperless-ngx](https://github.com/webship/paperless-ngx-steps)
@@ -63,7 +67,7 @@ and its name there (and in the step pack's demo), and run the proofs of the Runt
 Paperless-ngx is GPL-3.0. The plugin carries no code of it: the image comes from GHCR, and the plugin's own scripts
 only start it and make its users through its own shell.
 
-## Use it
+## Install
 
 ```bash
 cd ~/workspace
@@ -72,6 +76,8 @@ bash core/scripts/plugins.sh --activate paperless-ngx --with-needs    # plugins.
 bash core/scripts/plugins.sh --install paperless-ngx                  # the builder, functions, args, AI items
 bash core/scripts/plugins.sh --configure paperless-ngx                # nothing to configure: it has no settings file
 ```
+
+Or the same steps with the core's command line, from the workspace: `webship-workspace plugin require paperless-ngx --with-needs`, then `plugin activate`, `plugin install` (and `plugin configure`) with the same name.
 
 The same four steps are buttons on the dashboard's **Settings → Plugins** page. For `--database postgresql` with the
 DATABASE menu, add the PostgreSQL plugin the same way (`postgresql`).
@@ -112,6 +118,14 @@ Everything Paperless-ngx does runs in its containers, through the container tool
 | `ai/` | The agents, the skill, the command and the prompts |
 | `src/index.ts` | `register(api)`: what the assistant is told about Paperless-ngx here |
 | `features/paperless-ngx.feature`, `features/paperless-ngx-runtimes.feature` | Scenarios for the dashboard's own browser suite |
+
+## Users and roles
+
+None yet: the plugin makes no test account today.
+
+More roles: planned (`admin`, `reader`).
+
+Roles as Paperless-ngx documents them: https://docs.paperless-ngx.com/usage/#permissions
 
 ## The commands
 
